@@ -9,6 +9,7 @@
 | **Server** | `127.0.0.1`, port `3311` |
 | **Program** | Python 3.10+ med `mysql-connector-python` 9.5.0 |
 | **Tabeller** | 5 tabeller och 1 vy |
+| **GitHub** | [github.com/EminAlmaatooq/ClipsDB](https://github.com/EminAlmaatooq/ClipsDB) |
 
 ---
 
