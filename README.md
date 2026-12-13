@@ -25,6 +25,7 @@
 8. [Testdata och backup](#8-testdata-och-backup)
 9. [Begränsningar](#9-begränsningar)
 10. [Kursens krav](#10-kursens-krav)
+11. [Så gjordes projektet (samarbete med AI)](#11-så-gjordes-projektet-samarbete-med-ai)
 
 ---
 
@@ -356,3 +357,39 @@ Backupen innehåller **inte** användarkonton. Efter en återställning på en n
 | Parametriserade frågor | `app.py` (`%s`) |
 | Säkerhet | `08_appkonto.sql`, [Säkerhet](#4-säkerhet) |
 | Motiverade designval | [Designval](#3-designval) |
+
+---
+
+## 11. Så gjordes projektet (samarbete med AI)
+
+Jag har byggt projektet med AI-assistenten **Claude** (från Anthropic) som handledare. Claude har förklarat, gett instruktioner och kontrollerat. **Jag har skrivit SQL-koden och Python-koden själv** och kört den på min dator.
+
+### Arbetssättet, steg för steg
+
+Vi jobbade likadant med varje del av projektet:
+
+1. **Claude förklarade ett litet steg** på svenska, med ett exempel och kopplat till kursens lektioner.
+2. **Jag skrev koden själv** i rätt fil, under raden `-- Skriv din kod här:`.
+3. **Jag körde koden**, i DBeaver (SQL) eller i terminalen (Python), och sa till när jag var klar.
+4. **Claude kontrollerade resultatet** och förklarade vad som var fel, om något var fel.
+5. **Jag rättade** och bockade av steget i TODO-listan.
+
+Exempel: när jag fastnade på de främmande nycklarna i `01_struktur.sql` bad jag Claude om hjälp. Claude förklarade hur `FOREIGN KEY` och `ON DELETE` fungerar, och sedan skrev jag klart tabellerna.
+
+### Vem gjorde vad
+
+| Del | Jag | Claude |
+| --- | --- | --- |
+| **Idé** | Valde idén: databasen bakom min egen sida för Twitch-klipp | – |
+| **Planering** | Följde planen steg för steg | Delade upp kursens krav i små steg i `TODO.md` |
+| **SQL-filerna 01–08** | Skrev all SQL och körde filerna | Skapade mallar med TODO-listor och instruktioner, förklarade begreppen och granskade resultatet |
+| **Python (`config.py`, `app.py`)** | Skrev koden, en funktion i taget | Förklarade varje steg, testkörde programmet och visade var felen fanns |
+| **Docker (`compose.yaml`)** | Startade och använde databasservern | Skrev `compose.yaml` |
+| **README och TODO** | Läste och använde dem | Skrev texten utifrån projektets filer |
+| **Presentationen** | Håller presentationen och demon | Gjorde bildspelet och övade frågor med mig |
+
+### Så kontrollerade jag att jag förstår
+
+- Varje SQL-fil har en TODO-lista överst, och jag bockade av ett steg först när jag hade kört det.
+- Claude ställde frågor som läraren kan ställa, till exempel *varför är primärnyckeln i `Favorites` sammansatt?* Jag svarade med egna ord och fick feedback.
+- Jag övade på tentafrågor om samma saker som projektet bygger på: nycklar, `JOIN`, transaktioner och säkerhet.
