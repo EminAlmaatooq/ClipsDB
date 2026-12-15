@@ -10,12 +10,12 @@ Bocka av genom att byta `[ ]` mot `[x]`. Gör en sak i taget, uppifrån och ner.
 
 - [x] Docker-server för ClipsDB (port 3311)
 - [x] DBeaver ansluten
-- [x] `01_struktur.sql` – alla tabeller med PK och FK (krav 3–4)
-- [x] `02_testdata.sql` – testdata (krav 5)
+- [x] `schema.sql` – alla tabeller med PK och FK (krav 3–4)
+- [x] `data.sql` – testdata (krav 5)
 
 ---
 
-## 1. Gör klart `03_crud.sql` (krav 6)
+## 1. Gör klart `queries.sql` del 1 (krav 6)
 
 - [x] TODO 3: skriv UPDATE (ändra titeln på klipp 3)
 - [x] TODO 3: skriv SELECT efter UPDATE
@@ -24,25 +24,25 @@ Bocka av genom att byta `[ ]` mot `[x]`. Gör en sak i taget, uppifrån och ner.
 - [x] Skriv en kommentar ovanför varje fråga
 - [x] Kör hela filen och bocka av TODO-listan i filen
 
-## 2. `04_sok.sql` – sökning, sortering, sidor (krav 7)
+## 2. `queries.sql` del 2 – sökning, sortering, sidor (krav 7)
 
 - [x] Sök med WHERE och LIKE
 - [x] Sortera med ORDER BY
 - [x] Sidor med LIMIT och OFFSET
 
-## 3. `05_joins.sql` – JOIN (krav 8)
+## 3. `queries.sql` del 3 – JOIN (krav 8)
 
 - [x] INNER JOIN: klipp med streamernamn och spelnamn
 - [x] JOIN via Favorites: användare och deras favoritklipp
 - [x] LEFT JOIN: spel som saknar klipp
 
-## 4. `06_rapporter.sql` – rapport med GROUP BY (krav 9) – NYTT från lektion 5
+## 4. `queries.sql` del 4 – rapport med GROUP BY (krav 9) – NYTT från lektion 5
 
 - [x] Minst en rapport med GROUP BY och COUNT, SUM eller AVG
 - [x] Använd LEFT JOIN så att tomma grupper syns med 0
 - [x] Kontrollera summan för hand
 
-## 5. `07_vyer.sql` – VIEW (krav 10) – NYTT från lektion 6
+## 5. `queries.sql` del 5 – VIEW (krav 10) – NYTT från lektion 6
 
 - [x] Skapa en vy med CREATE OR REPLACE VIEW
 - [x] Visa en SELECT som läser från vyn
@@ -84,7 +84,7 @@ Vyn (del 5) är klar. Gör stegen i den här ordningen:
 ## 9. `README.md` – dokumentation (krav 1, 2, 13, 14)
 
 - [x] Beskrivning av klippsidan
-- [x] ER-diagram som bild (`er_diagram.png`, visas i README)
+- [x] ER-diagram som bild (`database-diagram.png`, visas i README)
 - [x] Säkerhet: behörigheter, SQL-injektion, referensintegritet
       (lektion 7: parametrisering skyddar frågans struktur, validering
       bedömer om värdet är rimligt, behörigheter avgör vad kontot får göra)

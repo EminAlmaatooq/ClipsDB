@@ -1,5 +1,5 @@
 -- ============================================================
--- 02_testdata.sql
+-- data.sql
 -- Guidens Steg 5 (krav 5)
 -- Testdata med INSERT.
 -- ============================================================
@@ -13,7 +13,7 @@
 -- [x] 5. Lägg in 10 favoriter
 -- [x] 6. Kontrollera varje tabell med en SELECT
 --
--- Ordningen är viktig: föräldrar före barn, samma som i 01_struktur.sql.
+-- Ordningen är viktig: föräldrar före barn, samma som i schema.sql.
 -- Clips behöver streamers och spel som redan finns.
 -- Favorites behöver användare och klipp som redan finns.
 --

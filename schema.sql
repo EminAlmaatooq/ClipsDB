@@ -1,5 +1,5 @@
 -- ============================================================
--- 01_struktur.sql
+-- schema.sql
 -- Guidens Steg 3–4 (krav 3–4)
 -- Skapar databasen och alla tabeller med PK, FK och raderingsregler.
 -- ============================================================

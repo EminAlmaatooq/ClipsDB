@@ -42,7 +42,7 @@ ClipsDB är databasen bakom en sida där man samlar klipp från Twitch-streamers
 
 **Databasen lagrar:** streamers, spel, användare, klipp och vilka klipp varje användare har sparat som favorit.
 
-Ett litet Python-program, `app.py`, visar hur en applikation läser och skriver i databasen på ett säkert sätt.
+Ett litet Python-program, `app/app.py`, visar hur en applikation läser och skriver i databasen på ett säkert sätt.
 
 ---
 
@@ -50,7 +50,7 @@ Ett litet Python-program, `app.py`, visar hur en applikation läser och skriver 
 
 ### ER-diagram
 
-![ER-diagram för ClipsDB](er_diagram.png)
+![ER-diagram för ClipsDB](database-diagram.png)
 
 ### Tabeller
 
@@ -120,7 +120,7 @@ Spelen utan klipp och användaren utan favoriter finns med flit, så att `LEFT J
 Alla värden från användaren skickas som bundna parametrar (`%s`). Frågans struktur kan därför inte ändras av det användaren skriver.
 
 ```powershell
-python app.py search "' OR 1=1 -- "
+python app\app.py search "' OR 1=1 -- "
 ```
 
 Resultatet blir bara `Inga klipp hittades`, eftersom texten söks efter bokstavligen.
@@ -162,7 +162,7 @@ Programmet fångar databasfel, gör `ROLLBACK` och skriver ett begripligt meddel
 
 | Konto | Skapas av | Används till |
 | --- | --- | --- |
-| `student` | `compose.yaml` | Köra SQL-filerna 01–07 |
+| `student` | `compose.yaml` | Köra `schema.sql`, `data.sql` och `queries.sql` |
 | `root` | `compose.yaml` | Bara administratörsmomentet i steg 3 |
 | `clips_app` | `08_appkonto.sql` | Python-programmet |
 
@@ -180,12 +180,12 @@ Vänta tills `docker compose ps` visar `(healthy)`.
 ### Steg 2: Bygg databasen (som `student`)
 
 ```powershell
-foreach ($f in "01_struktur.sql","02_testdata.sql","03_crud.sql","04_sok.sql","05_joins.sql","06_rapporter.sql","07_vyer.sql") { Get-Content -Raw -Encoding UTF8 $f | docker compose exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER' > $null }
+foreach ($f in "schema.sql","data.sql","queries.sql") { Get-Content -Raw -Encoding UTF8 $f | docker compose exec -T mysql sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql -u$MYSQL_USER' > $null }
 ```
 
-- Filerna körs i nummerordning. Tabellerna skapas föräldrar före barn.
+- Filerna körs i ordning: först tabellerna (föräldrar före barn), sedan testdatan och sist frågorna och vyn.
 - Lösenordet hämtas inifrån containern, så du behöver inte skriva det.
-- **Med DBeaver i stället:** anslut till `127.0.0.1`, port `3311`, databas `ClipsDB`, användare `student` (lösenord i `compose.yaml`). Kör filerna i ordning med **Alt + X**.
+- **Med DBeaver i stället:** anslut till `127.0.0.1`, port `3311`, databas `ClipsDB`, användare `student` (lösenord i `compose.yaml`). Kör `schema.sql`, `data.sql` och `queries.sql` i den ordningen med **Alt + X**.
 
 ### Steg 3: Skapa applikationskontot (som `root`)
 
@@ -201,14 +201,14 @@ Förväntat: en tabell med 6 `GRANT`-rader för `clips_app`.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item config.example.json config.json
+.venv\Scripts\python.exe -m pip install -r app\requirements.txt
+Copy-Item app\config.example.json app\config.json
 ```
 
 ### Steg 5: Kör programmet
 
 ```powershell
-.venv\Scripts\python.exe app.py list
+.venv\Scripts\python.exe app\app.py list
 ```
 
 Fler kommandon finns i [Använda programmet](#6-använda-programmet).
@@ -219,34 +219,34 @@ Fler kommandon finns i [Använda programmet](#6-använda-programmet).
 | --- | --- |
 | `Kopiera config.example.json till config.json först.` | Kör `Copy-Item` i steg 4 |
 | Anslutningen nekas | Starta Docker Desktop och kontrollera att `docker compose ps` visar `(healthy)` |
-| Port 3311 är upptagen | Byt port i `compose.yaml` och samma port i `config.json` |
+| Port 3311 är upptagen | Byt port i `compose.yaml` och samma port i `app\config.json` |
 
 ---
 
 ## 6. Använda programmet
 
-Om `.venv` är aktiverad (det står `(.venv)` först på raden i terminalen) räcker `python app.py ...`. Annars skriver du `.venv\Scripts\python.exe app.py ...`.
+Om `.venv` är aktiverad (det står `(.venv)` först på raden i terminalen) räcker `python app\app.py ...`. Annars skriver du `.venv\Scripts\python.exe app\app.py ...`. Kör kommandona i projektmappen.
 
 | Kommando | Vad det gör | SQL bakom |
 | --- | --- | --- |
-| `python app.py list` | Visar alla klipp, mest visade först | `SELECT` från vyn |
-| `python app.py search "Clutch"` | Söker klipp vars titel innehåller ordet | `SELECT ... LIKE %s` |
-| `python app.py add_favorite 5 1` | Sparar klipp 1 som favorit för användare 5 | `INSERT` + `COMMIT` |
-| `python app.py favorites 5` | Visar en användares favoriter | `SELECT` med `JOIN` mot vyn |
+| `python app\app.py list` | Visar alla klipp, mest visade först | `SELECT` från vyn |
+| `python app\app.py search "Clutch"` | Söker klipp vars titel innehåller ordet | `SELECT ... LIKE %s` |
+| `python app\app.py add_favorite 5 1` | Sparar klipp 1 som favorit för användare 5 | `INSERT` + `COMMIT` |
+| `python app\app.py favorites 5` | Visar en användares favoriter | `SELECT` med `JOIN` mot vyn |
 
 ### Exempel: lyckat fall och hanterade fel
 
 ```text
-> python app.py add_favorite 5 1
+> python app\app.py add_favorite 5 1
 Favorit sparad: användare 5 klipp 1
 
-> python app.py add_favorite 5 1
+> python app\app.py add_favorite 5 1
 Det klippet är redan en favorit för den användaren.
 
-> python app.py add_favorite 5 999
+> python app\app.py add_favorite 5 999
 Användaren eller klippet finns inte.
 
-> python app.py favorites 5
+> python app\app.py favorites 5
 1 Epic Fortnite Victory - kai cenat - sparad 2026-12-13
 ```
 
@@ -261,29 +261,26 @@ Det första sparas med `COMMIT`. De två felen ångras med `ROLLBACK`. Den sista
 | Fil | Innehåll |
 | --- | --- |
 | `compose.yaml` | Startar MySQL-servern i Docker |
-| `01_struktur.sql` | Databasen och alla tabeller med PK, FK och raderingsregler |
-| `02_testdata.sql` | Testdata |
-| `03_crud.sql` | CREATE, READ, UPDATE och DELETE |
-| `04_sok.sql` | Sökning med `WHERE`/`LIKE`, sortering och sidor med `LIMIT`/`OFFSET` |
-| `05_joins.sql` | `INNER JOIN`, `LEFT JOIN` och Many-to-Many via `Favorites` |
-| `06_rapporter.sql` | Rapporter med `GROUP BY`, `COUNT`, `SUM` och `AVG` |
-| `07_vyer.sql` | Vyn `v_ClipOverview` |
+| `schema.sql` | Databasen och alla tabeller med datatyper, PK, FK och raderingsregler |
+| `data.sql` | Syntetiska testdata |
+| `queries.sql` | Alla SQL-frågor med kommentarer, i fem delar: CRUD, sökning och sidor, `JOIN`, rapporter med `GROUP BY` och vyn `v_ClipOverview` |
 | `08_appkonto.sql` | Applikationskontot `clips_app` (körs som root) |
 
-**Python**
+**Python (mappen `app/`)**
 
 | Fil | Innehåll |
 | --- | --- |
-| `requirements.txt` | Paketet som behövs |
-| `config.example.json` | Mall för anslutningsinställningar |
-| `config.py` | Läser `config.json` och öppnar en anslutning |
-| `app.py` | Programmet |
+| `app/requirements.txt` | Paketet som behövs |
+| `app/config.example.json` | Mall för anslutningsinställningar |
+| `app/config.py` | Läser `config.json` och öppnar en anslutning |
+| `app/app.py` | Programmet |
 
 **Övrigt**
 
 | Fil | Innehåll |
 | --- | --- |
-| `er_diagram.png` | ER-diagrammet |
+| `database-diagram.png` | ER-diagrammet |
+| `reflektion.pdf` | Motivering av arkitektur, normalisering, säkerhet och designval |
 | `.gitignore` | Filer som inte ska lämnas in (`config.json`, `.venv/`) |
 | `README.md` | Den här filen |
 
@@ -293,7 +290,7 @@ Det första sparas med `COMMIT`. De två felen ångras med `ROLLBACK`. Den sista
 
 ### Återskapa testdata
 
-`02_testdata.sql` kan bara köras på tomma tabeller, annars blir det dubbletter. Börja om från början så här:
+`data.sql` kan bara köras på tomma tabeller, annars blir det dubbletter. Börja om från början så här:
 
 ```powershell
 docker compose down -v
@@ -344,19 +341,19 @@ Backupen innehåller **inte** användarkonton. Efter en återställning på en n
 | Krav | Var i projektet |
 | --- | --- |
 | Beskrivning av databasen | [Om projektet](#1-om-projektet) |
-| ER-diagram | `er_diagram.png`, [Databasmodell](#2-databasmodell) |
-| Tabeller med PK och FK | `01_struktur.sql` |
-| One-to-Many och Many-to-Many | `01_struktur.sql`, [Relationer](#relationer) |
-| Testdata | `02_testdata.sql` |
-| CRUD | `03_crud.sql` |
-| `WHERE`/`LIKE`, sortering och sidindelning | `04_sok.sql` |
-| `JOIN` | `05_joins.sql` |
-| Rapport med `GROUP BY` | `06_rapporter.sql` |
-| Vy | `07_vyer.sql` |
-| Program i Python | `app.py`, `config.py` |
-| Parametriserade frågor | `app.py` (`%s`) |
+| ER-diagram | `database-diagram.png`, [Databasmodell](#2-databasmodell) |
+| Tabeller med PK och FK | `schema.sql` |
+| One-to-Many och Many-to-Many | `schema.sql`, [Relationer](#relationer) |
+| Testdata | `data.sql` |
+| CRUD | `queries.sql`, del 1 |
+| `WHERE`/`LIKE`, sortering och sidindelning | `queries.sql`, del 2 |
+| `JOIN` | `queries.sql`, del 3 |
+| Rapport med `GROUP BY` | `queries.sql`, del 4 |
+| Vy | `queries.sql`, del 5 |
+| Program i Python | `app/app.py`, `app/config.py` |
+| Parametriserade frågor | `app/app.py` (`%s`) |
 | Säkerhet | `08_appkonto.sql`, [Säkerhet](#4-säkerhet) |
-| Motiverade designval | [Designval](#3-designval) |
+| Motiverade designval | [Designval](#3-designval) och `reflektion.pdf` |
 
 ---
 
@@ -374,7 +371,7 @@ Vi jobbade likadant med varje del av projektet:
 4. **Claude kontrollerade resultatet** och förklarade vad som var fel, om något var fel.
 5. **Jag rättade** och bockade av steget i TODO-listan.
 
-Exempel: när jag fastnade på de främmande nycklarna i `01_struktur.sql` bad jag Claude om hjälp. Claude förklarade hur `FOREIGN KEY` och `ON DELETE` fungerar, och sedan skrev jag klart tabellerna.
+Exempel: när jag fastnade på de främmande nycklarna i `schema.sql` bad jag Claude om hjälp. Claude förklarade hur `FOREIGN KEY` och `ON DELETE` fungerar, och sedan skrev jag klart tabellerna.
 
 ### Vem gjorde vad
 
@@ -382,7 +379,7 @@ Exempel: när jag fastnade på de främmande nycklarna i `01_struktur.sql` bad j
 | --- | --- | --- |
 | **Idé** | Valde idén: databasen bakom min egen sida för Twitch-klipp | – |
 | **Planering** | Följde planen steg för steg | Delade upp kursens krav i små steg i `TODO.md` |
-| **SQL-filerna 01–08** | Skrev all SQL och körde filerna | Skapade mallar med TODO-listor och instruktioner, förklarade begreppen och granskade resultatet |
+| **SQL-filerna** | Skrev all SQL och körde filerna | Skapade mallar med TODO-listor och instruktioner, förklarade begreppen och granskade resultatet |
 | **Python (`config.py`, `app.py`)** | Skrev koden, en funktion i taget | Förklarade varje steg, testkörde programmet och visade var felen fanns |
 | **Docker (`compose.yaml`)** | Startade och använde databasservern | Skrev `compose.yaml` |
 | **README och TODO** | Läste och använde dem | Skrev texten utifrån projektets filer |
